@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MMM760 | Peer Feedback Record (Week 10)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Calibri, "Segoe UI", system-ui, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f4f6f8;
+    color: #22313a;
+    line-height: 1.5;
+  }
+  .layout {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 20px 48px 20px;
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    gap: 24px;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { order: 2; }
+  }
+  main { min-width: 0; }
+
+  header.page-header {
+    background: #00635e;
+    color: #ffffff;
+    padding: 24px 28px;
+    border-radius: 14px 14px 0 0;
+  }
+  header.page-header h1 {
+    margin: 0 0 6px 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  header.page-header .subtitle {
+    margin: 0;
+    opacity: 0.92;
+    font-size: 0.95rem;
+  }
+
+  .intro-card {
+    background: #ffffff;
+    padding: 20px 24px;
+    border-left: 4px solid #F76919;
+  }
+  .intro-card p { margin: 0 0 10px 0; font-size: 0.95rem; }
+  .intro-card p:last-child { margin-bottom: 0; }
+  .intro-card strong { color: #00635e; }
+
+  .section {
+    background: #ffffff;
+    padding: 22px 24px;
+    border-bottom: 1px solid #e1e1e1;
+  }
+  .section:last-of-type { border-radius: 0 0 14px 14px; border-bottom: none; }
+
+  .section h2 {
+    margin: 0 0 6px 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #00635e;
+  }
+  .section .section-intro {
+    margin: 0 0 16px 0;
+    font-size: 0.9rem;
+    color: #5f6f78;
+  }
+
+  .field-label {
+    display: block;
+    font-weight: 600;
+    color: #22313a;
+    margin: 14px 0 6px 0;
+    font-size: 0.92rem;
+  }
+  .field-help {
+    display: block;
+    font-weight: 400;
+    color: #5f6f78;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    border: 1px solid #c4ccd2;
+    border-radius: 6px;
+    background: #fbfcfd;
+    color: #22313a;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #00635e;
+    background: #ffffff;
+  }
+  textarea { min-height: 80px; resize: vertical; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  .feedback-block {
+    border: 1px solid #d4dce1;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    background: #fbfcfd;
+  }
+  .feedback-block .feedback-num {
+    font-weight: 700;
+    color: #00635e;
+    font-size: 0.95rem;
+    margin: 0 0 6px 0;
+  }
+
+  /* Sidebar */
+  aside {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    background: #ffffff;
+    padding: 18px 20px;
+    border-radius: 12px;
+    border: 1px solid #e1e6ea;
+    font-size: 0.9rem;
+  }
+  aside h4 {
+    margin: 0 0 10px 0;
+    color: #00635e;
+    font-size: 0.95rem;
+  }
+  .progress-list { list-style: none; margin: 0; padding: 0; }
+  .progress-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid #f0f3f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .progress-list li:last-child { border-bottom: none; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .pill.empty { background: #f0f3f5; color: #8a98a3; }
+  .pill.partial { background: #fff3e6; color: #b85d10; }
+  .pill.done { background: #d8f0e8; color: #006c54; }
+
+  .button-row {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  .btn-primary { background: #00635e; color: #ffffff; }
+  .btn-primary:hover { background: #004d49; }
+  .btn-secondary { background: #F76919; color: #ffffff; }
+  .btn-secondary:hover { background: #d85610; }
+  .btn-tertiary { background: #ffffff; color: #22313a; border: 1px solid #c4ccd2; }
+  .btn-tertiary:hover { background: #f4f6f8; }
+
+  footer.page-footer {
+    text-align: center;
+    margin-top: 28px;
+    padding: 14px;
+    color: #5f6f78;
+    font-size: 0.82rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<main>
+  <header class="page-header">
+    <h1>Peer Feedback Record</h1>
+    <p class="subtitle">Week 10 in-seminar activity. Complete this with your peer review partner during the seminar peer preparation review.</p>
+  </header>
+
+  <div class="intro-card">
+    <p>This is a structured record of the feedback you receive from your partner during the seminar peer preparation review. Today you are reviewing your <strong>Inclusive Practice Four-Domain Audit</strong>, although the form works for any peer review activity.</p>
+    <p>This record is the evidence required for your <strong>Assessment 3 memo appendix</strong>. Keep it safe. The strongest Assessment 3 memos draw on real, specific moments from peer review — what your partner said, how you reacted, and what changed as a result. Generic reflection will not pass the Critical Reflection criterion.</p>
+    <p>Your responses save automatically as you type. When complete, export to Word and store the file with your Week 9 Peer Feedback Record so you have both pieces of evidence ready for the Assessment 3 memo.</p>
+  </div>
+
+  <section class="section">
+    <h2>Your details</h2>
+    <p class="section-intro">For your records and to attribute the feedback to you in the Assessment 3 memo.</p>
+
+    <div class="two-col">
+      <div>
+        <label class="field-label" for="receiverName">Your name (the person receiving feedback)</label>
+        <input type="text" id="receiverName" placeholder="Full name">
+      </div>
+      <div>
+        <label class="field-label" for="receiverId">Your student ID</label>
+        <input type="text" id="receiverId" placeholder="e.g. s1234567">
+      </div>
+    </div>
+
+    <label class="field-label" for="practiceBusiness">Your practice business</label>
+    <span class="field-help">The business you have been developing across the trimester.</span>
+    <input type="text" id="practiceBusiness" placeholder="Business name and one-line description">
+
+    <div class="two-col">
+      <div>
+        <label class="field-label" for="sessionDate">Date of seminar</label>
+        <input type="text" id="sessionDate" placeholder="e.g. 14 May 2026">
+      </div>
+      <div>
+        <label class="field-label" for="weekRef">Week</label>
+        <input type="text" id="weekRef" value="Week 10" placeholder="Week 10">
+      </div>
+    </div>
+
+    <label class="field-label" for="reviewedItem">What was reviewed</label>
+    <span class="field-help">The artefact or draft your partner gave you feedback on.</span>
+    <input type="text" id="reviewedItem" placeholder="e.g. Inclusive Practice Four-Domain Audit draft">
+
+    <div class="two-col">
+      <div>
+        <label class="field-label" for="partnerName">Your partner's name (the person giving feedback)</label>
+        <input type="text" id="partnerName" placeholder="Full name">
+      </div>
+      <div>
+        <label class="field-label" for="partnerId">Your partner's student ID</label>
+        <input type="text" id="partnerId" placeholder="e.g. s1234567">
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Feedback received</h2>
+    <p class="section-intro">Record three to five specific pieces of feedback your partner gave you. Capture what they actually said, not what you wish they had said. Specific quotes or paraphrases are stronger than summaries.</p>
+
+    <div class="feedback-block">
+      <p class="feedback-num">Feedback point 1</p>
+      <textarea id="feedback1" placeholder="What your partner specifically said or pointed out."></textarea>
+    </div>
+
+    <div class="feedback-block">
+      <p class="feedback-num">Feedback point 2</p>
+      <textarea id="feedback2"></textarea>
+    </div>
+
+    <div class="feedback-block">
+      <p class="feedback-num">Feedback point 3</p>
+      <textarea id="feedback3"></textarea>
+    </div>
+
+    <div class="feedback-block">
+      <p class="feedback-num">Feedback point 4 (optional)</p>
+      <textarea id="feedback4"></textarea>
+    </div>
+
+    <div class="feedback-block">
+      <p class="feedback-num">Feedback point 5 (optional)</p>
+      <textarea id="feedback5"></textarea>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Your reaction at the time</h2>
+    <p class="section-intro">Be honest. Did the feedback land easily, push back at you, surprise you, or feel uncomfortable? Capture the honest reaction now, while it is fresh. You will use this in your Assessment 3 memo.</p>
+
+    <label class="field-label" for="reaction">Your honest reaction</label>
+    <textarea id="reaction" placeholder="What you actually thought and felt when you heard the feedback, in your own words."></textarea>
+  </section>
+
+  <section class="section">
+    <h2>What you will change or reconsider</h2>
+    <p class="section-intro">Translate the feedback into a specific change. Not every piece of feedback needs to be acted on, but you should be able to say what you will do with what was useful and what you have decided not to act on and why.</p>
+
+    <label class="field-label" for="willChange">What you will change or reconsider</label>
+    <textarea id="willChange" placeholder="Specific actions, edits, or rethinks. Be concrete."></textarea>
+
+    <label class="field-label" for="willNotChange">What you will not act on, and why</label>
+    <span class="field-help">Optional. Sometimes feedback is useful information about how something is read but does not change the underlying decision.</span>
+    <textarea id="willNotChange"></textarea>
+  </section>
+
+  <section class="section">
+    <h2>Partner sign-off</h2>
+    <p class="section-intro">Your partner confirms this record reflects the feedback they actually gave. This is part of the evidence chain for your Assessment 3 memo appendix.</p>
+
+    <label class="field-label" for="partnerSignoff">Partner sign-off</label>
+    <span class="field-help">Your partner types their initials or full name to confirm this record is accurate.</span>
+    <input type="text" id="partnerSignoff" placeholder="Initials or full name">
+  </section>
+</main>
+
+<aside>
+  <h4>Progress</h4>
+  <ul class="progress-list" id="progressList">
+    <li>Your details <span class="pill empty" id="prog-details">empty</span></li>
+    <li>Feedback received <span class="pill empty" id="prog-feedback">empty</span></li>
+    <li>Your reaction <span class="pill empty" id="prog-reaction">empty</span></li>
+    <li>What changes <span class="pill empty" id="prog-change">empty</span></li>
+    <li>Partner sign-off <span class="pill empty" id="prog-signoff">empty</span></li>
+  </ul>
+
+  <div class="button-row">
+    <button class="btn-primary" id="exportBtn">Export to Word</button>
+    <button class="btn-tertiary" id="printBtn">Print or save as PDF</button>
+    <button class="btn-secondary" id="resetBtn">Reset worksheet</button>
+  </div>
+</aside>
+
+</div>
+
+<footer class="page-footer">
+  MMM760 Small Business Management | Deakin University | CRICOS Provider Code 00113B
+</footer>
+
+<script>
+  const STORAGE_KEY = 'mmm760_w10_a3_peer_feedback_record';
+
+  const fieldIds = [
+    'receiverName', 'receiverId', 'practiceBusiness',
+    'sessionDate', 'weekRef', 'reviewedItem',
+    'partnerName', 'partnerId',
+    'feedback1', 'feedback2', 'feedback3', 'feedback4', 'feedback5',
+    'reaction', 'willChange', 'willNotChange',
+    'partnerSignoff'
+  ];
+
+  function getState() {
+    const state = {};
+    fieldIds.forEach(id => { state[id] = document.getElementById(id).value; });
+    return state;
+  }
+
+  function setState(state) {
+    if (!state) return;
+    fieldIds.forEach(id => { if (state[id] !== undefined) document.getElementById(id).value = state[id]; });
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(getState()));
+    updateProgress();
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) setState(JSON.parse(raw));
+    } catch (e) { /* ignore */ }
+    updateProgress();
+  }
+
+  function classifyPill(filled, total) {
+    if (filled === 0) return { cls: 'empty', text: 'empty' };
+    if (filled < total) return { cls: 'partial', text: 'partial' };
+    return { cls: 'done', text: 'done' };
+  }
+
+  function updateProgress() {
+    const s = getState();
+
+    const details = ['receiverName', 'receiverId', 'practiceBusiness', 'sessionDate', 'reviewedItem', 'partnerName'].filter(id => s[id].trim()).length;
+    setPill('prog-details', classifyPill(details, 6));
+
+    const feedbackRequired = ['feedback1', 'feedback2', 'feedback3'].filter(id => s[id].trim()).length;
+    setPill('prog-feedback', classifyPill(feedbackRequired, 3));
+
+    const reaction = s.reaction.trim() ? 1 : 0;
+    setPill('prog-reaction', classifyPill(reaction, 1));
+
+    const change = s.willChange.trim() ? 1 : 0;
+    setPill('prog-change', classifyPill(change, 1));
+
+    const signoff = s.partnerSignoff.trim() ? 1 : 0;
+    setPill('prog-signoff', classifyPill(signoff, 1));
+  }
+
+  function setPill(id, status) {
+    const el = document.getElementById(id);
+    el.className = 'pill ' + status.cls;
+    el.textContent = status.text;
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function nl2br(str) {
+    return escapeHtml(str).replace(/\n/g, '<br>');
+  }
+
+  function exportToWord() {
+    const s = getState();
+    const date = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    const feedbackPoints = [s.feedback1, s.feedback2, s.feedback3, s.feedback4, s.feedback5];
+    const feedbackHtml = feedbackPoints
+      .map((fb, i) => fb.trim() ? `<p class="label">Feedback point ${i + 1}</p><p class="response">${nl2br(fb)}</p>` : '')
+      .filter(s => s)
+      .join('');
+
+    const html = `
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="UTF-8">
+<title>MMM760 Peer Feedback Record - Week 10</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->
+<style>
+  body { font-family: Calibri, sans-serif; font-size: 11pt; color: #1a1a1a; margin: 1.6cm; line-height: 1.4; }
+  h1 { font-size: 16pt; color: #00635e; margin: 0 0 4pt 0; }
+  h2 { font-size: 12pt; color: #00635e; margin: 14pt 0 4pt 0; border-bottom: 1px solid #00635e; padding-bottom: 2pt; }
+  p { margin: 4pt 0; }
+  .meta { font-size: 9.5pt; color: #555; margin-bottom: 12pt; }
+  .label { font-weight: bold; color: #22313a; margin: 8pt 0 2pt 0; }
+  .response { margin: 2pt 0 8pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 12pt 0; }
+  td { border: 1px solid #c4ccd2; padding: 5pt 8pt; vertical-align: top; font-size: 10.5pt; }
+  td.field { width: 32%; background: #f4f6f8; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Peer Feedback Record</h1>
+<p class="meta">MMM760 Small Business Management | Week 10 | Completed ${date}</p>
+
+<table>
+  <tr><td class="field">Your name</td><td>${escapeHtml(s.receiverName)}</td></tr>
+  <tr><td class="field">Your student ID</td><td>${escapeHtml(s.receiverId)}</td></tr>
+  <tr><td class="field">Your practice business</td><td>${escapeHtml(s.practiceBusiness)}</td></tr>
+  <tr><td class="field">Date of seminar</td><td>${escapeHtml(s.sessionDate)}</td></tr>
+  <tr><td class="field">Week</td><td>${escapeHtml(s.weekRef)}</td></tr>
+  <tr><td class="field">What was reviewed</td><td>${escapeHtml(s.reviewedItem)}</td></tr>
+  <tr><td class="field">Partner's name</td><td>${escapeHtml(s.partnerName)}</td></tr>
+  <tr><td class="field">Partner's student ID</td><td>${escapeHtml(s.partnerId)}</td></tr>
+</table>
+
+<h2>Feedback received</h2>
+${feedbackHtml || '<p class="response">No feedback recorded.</p>'}
+
+<h2>Your reaction at the time</h2>
+<p class="response">${nl2br(s.reaction)}</p>
+
+<h2>What you will change or reconsider</h2>
+<p class="label">What you will change or reconsider</p>
+<p class="response">${nl2br(s.willChange)}</p>
+${s.willNotChange.trim() ? `<p class="label">What you will not act on, and why</p><p class="response">${nl2br(s.willNotChange)}</p>` : ''}
+
+<h2>Partner sign-off</h2>
+<p class="response">Confirmed by: ${escapeHtml(s.partnerSignoff || 'Not signed')}</p>
+
+</body>
+</html>`;
+
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const surname = (s.receiverName.trim().split(/\s+/).pop() || 'Student').replace(/[^A-Za-z]/g, '');
+    a.href = url;
+    a.download = `MMM760_W10_PeerFeedbackRecord_${surname}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function resetWorksheet() {
+    const ok = confirm('Clear all responses and start over? This cannot be undone.');
+    if (!ok) return;
+    fieldIds.forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('weekRef').value = 'Week 10';
+    localStorage.removeItem(STORAGE_KEY);
+    updateProgress();
+  }
+
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    el.addEventListener('input', saveState);
+    el.addEventListener('change', saveState);
+  });
+  document.getElementById('exportBtn').addEventListener('click', exportToWord);
+  document.getElementById('resetBtn').addEventListener('click', resetWorksheet);
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+  loadState();
+</script>
+
+</body>
+</html>
